@@ -143,6 +143,19 @@ button{font-family:inherit;}
 .clock-date{font-size:clamp(1rem,3vw,1.25rem); color:var(--muted); font-weight:400;}
 
 .analog-svg{width:min(58vw,250px); height:min(58vw,250px); display:none;}
+.face-picker button:disabled{opacity:.4; cursor:default;}
+/* klasyczna tarcza: część ekranu (--af-scale = ułamek mniejszego wymiaru), data pod spodem */
+.wrap.analog-full{--af-scale:0.7; padding:10px; gap:0;}
+.wrap.analog-full .view.active{gap:18px;}
+.wrap.analog-full .analog-svg{
+  width:calc(min(100vw, 100vh) * var(--af-scale));
+  height:auto; aspect-ratio:1/1;
+}
+@supports (height:100dvh){
+  .wrap.analog-full .analog-svg{
+    width:calc(min(100vw, 100dvh) * var(--af-scale));
+  }
+}
 .clock-face[data-face="analog-classic"] .clock-time{display:none;}
 .clock-face[data-face="analog-classic"] .analog-svg{display:block;}
 .af-ring{fill:none; stroke:var(--text); stroke-width:2; opacity:.85;}
@@ -182,6 +195,54 @@ button{font-family:inherit;}
 .laps li{display:flex; justify-content:space-between; padding:8px 14px; background:var(--panel); border:1px solid var(--border); border-radius:12px; font-size:.88rem; font-variant-numeric:tabular-nums;}
 .laps li span:first-child{color:var(--muted);}
 
+:root[data-theme="light"]{color-scheme:light;}
+:root[data-theme="dark"]{color-scheme:dark;}
+
+.progress{width:min(280px,70vw); height:6px; border-radius:999px; background:var(--border); overflow:hidden;}
+.progress span{display:block; width:100%; height:100%; background:var(--accent); transform-origin:left center; transition:transform .1s linear;}
+.presets{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; max-width:320px;}
+.presets button{border:1px solid var(--border); background:var(--panel); color:var(--muted); font-size:.82rem; padding:7px 14px; border-radius:999px; cursor:pointer;}
+.presets button:disabled{opacity:.4; cursor:default;}
+
+.alarm-time{
+  font-family:inherit; font-size:clamp(2.75rem,13vw,6rem); font-weight:600; font-variant-numeric:tabular-nums; line-height:1;
+  color:var(--text); background:transparent; border:none; border-bottom:2px solid var(--border);
+  text-align:center; padding:4px 8px; max-width:100%;
+}
+.alarm-options{width:100%; max-width:280px; display:flex; flex-direction:column; gap:14px;}
+.alarm-options .settings-row{font-size:1rem;}
+.alarm-status{margin:0; max-width:280px; min-height:1.4em; font-size:.92rem; line-height:1.4; color:var(--muted); text-align:center;}
+.alarm-overlay{
+  position:fixed; inset:0; z-index:30; display:none; flex-direction:column; align-items:center; justify-content:center; gap:36px;
+  background:var(--bg); padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));
+}
+.alarm-overlay.show{display:flex;}
+
+#timer{padding-bottom:70px;}
+.timer-list{width:100%; max-width:340px; display:flex; flex-direction:column; gap:14px;}
+.timer-list:empty::before{content:'Brak minutników — dodaj pierwszy poniżej.'; color:var(--muted); font-size:.9rem; text-align:center;}
+.tcard{background:var(--panel); border:1px solid var(--border); border-radius:20px; padding:14px 14px 16px; display:flex; flex-direction:column; align-items:center; gap:12px; transition:border-color .2s;}
+.tcard-head{display:flex; align-items:center; gap:8px; width:100%;}
+.tlabel{flex:1; min-width:0; font:inherit; font-size:1rem; color:var(--text); background:transparent; border:none; border-bottom:1px solid var(--border); border-radius:0; padding:6px 2px;}
+.tlabel::placeholder{color:var(--muted);}
+.tdel{flex:none; width:32px; height:32px; border-radius:50%; border:1px solid var(--border); background:transparent; color:var(--muted); cursor:pointer; font-size:.85rem;}
+.ttime{font-size:clamp(2.4rem,11vw,3.6rem); font-weight:600; font-variant-numeric:tabular-nums; line-height:1;}
+.tcard.ringing{border-color:var(--accent);}
+.tcard.ringing .ttime{color:var(--accent); animation:pulse 1s ease-in-out infinite;}
+.tcard .controls{gap:10px;}
+.tcard .btn{padding:10px 24px; font-size:.95rem;}
+.tcard .presets button{padding:6px 11px; font-size:.78rem;}
+.timer-add{display:flex; flex-direction:column; align-items:center; gap:8px;}
+.add-label{font-size:.8rem; color:var(--muted);}
+.timer-banner{
+  position:fixed; top:calc(12px + env(safe-area-inset-top,0px)); left:50%; transform:translateX(-50%); z-index:25;
+  display:none; align-items:center; gap:14px; width:min(94vw,440px); padding:10px 10px 10px 18px;
+  border-radius:22px; background:var(--accent); color:var(--bg); box-shadow:0 10px 26px rgba(0,0,0,.25);
+}
+.timer-banner.show{display:flex;}
+.timer-banner span{flex:1; font-size:.95rem; font-weight:500; line-height:1.25;}
+.timer-banner .btn.primary{flex:none; padding:9px 20px; font-size:.9rem; background:var(--bg); color:var(--text);}
+
 .wake-status{display:none !important;}
 
 @media (prefers-reduced-motion: reduce){
@@ -207,8 +268,9 @@ button{font-family:inherit;}
     <span class="settings-label">Widok</span>
     <nav class="nav" id="nav">
       <button class="active" data-view="clock">Zegar</button>
-      <button data-view="timer">Minutnik</button>
+      <button data-view="timer">Minutniki</button>
       <button data-view="stopwatch">Stoper</button>
+      <button data-view="alarm">Budzik</button>
     </nav>
   </div>
   <div class="settings-group" id="faceGroup">
@@ -216,6 +278,13 @@ button{font-family:inherit;}
     <div class="face-picker" id="facePicker">
       <button data-face="digital-minimal" class="active">Cyfry</button>
       <button data-face="analog-classic">Klasyczny</button>
+    </div>
+  </div>
+  <div class="settings-group" id="secondGroup" style="display:none">
+    <span class="settings-label">Wskazówka sekund</span>
+    <div class="face-picker" id="secondPicker">
+      <button data-mode="tick" class="active">Skokowa</button>
+      <button data-mode="smooth">Płynna</button>
     </div>
   </div>
   <div class="settings-row"><label for="bgColorInput">Kolor tła</label><input type="color" id="bgColorInput"></div>
@@ -254,26 +323,16 @@ button{font-family:inherit;}
   </section>
 
   <section id="timer" class="view">
-    <div class="big-display" id="timerDisplay">05:00</div>
-    <div class="adjust-row">
-      <div class="adjust-group">
-        <div class="step-btns">
-          <button class="step-btn" id="minMinus" aria-label="Minus minuta">−</button>
-          <button class="step-btn" id="minPlus" aria-label="Plus minuta">+</button>
-        </div>
-        <span>minuty</span>
+    <div class="timer-list" id="timerList"></div>
+    <div class="timer-add">
+      <span class="add-label">Dodaj minutnik</span>
+      <div class="presets" id="timerAdd">
+        <button data-min="1">+ 1 min</button>
+        <button data-min="5">+ 5 min</button>
+        <button data-min="10">+ 10 min</button>
+        <button data-min="15">+ 15 min</button>
+        <button data-min="30">+ 30 min</button>
       </div>
-      <div class="adjust-group">
-        <div class="step-btns">
-          <button class="step-btn" id="secMinus" aria-label="Minus 10 sekund">−</button>
-          <button class="step-btn" id="secPlus" aria-label="Plus 10 sekund">+</button>
-        </div>
-        <span>sekundy</span>
-      </div>
-    </div>
-    <div class="controls">
-      <button class="btn primary" id="timerStart">Start</button>
-      <button class="btn" id="timerReset">Resetuj</button>
     </div>
   </section>
 
@@ -287,7 +346,29 @@ button{font-family:inherit;}
     <ul class="laps" id="swLaps"></ul>
   </section>
 
+  <section id="alarm" class="view">
+    <input type="time" id="alarmTime" class="alarm-time" value="07:00" aria-label="Godzina budzika">
+    <div class="alarm-options">
+      <div class="settings-row"><span>Budzik włączony</span><label class="switch"><input type="checkbox" id="alarmOn" aria-label="Budzik włączony"><span class="track"><span class="thumb"></span></span></label></div>
+      <div class="settings-row"><span>Codziennie</span><label class="switch"><input type="checkbox" id="alarmDaily" aria-label="Powtarzaj codziennie"><span class="track"><span class="thumb"></span></span></label></div>
+    </div>
+    <p class="alarm-status" id="alarmStatus" aria-live="polite"></p>
+  </section>
+
   <div class="wake-status" id="wakeStatus"></div>
+</div>
+
+<div class="timer-banner" id="timerBanner" role="alert">
+  <span id="timerBannerText"></span>
+  <button class="btn primary" id="timerBannerStop">Wyłącz</button>
+</div>
+
+<div class="alarm-overlay" id="alarmOverlay" role="alertdialog" aria-live="assertive" aria-label="Budzik">
+  <div class="big-display ringing" id="alarmOverlayTime">07:00</div>
+  <div class="controls">
+    <button class="btn" id="alarmSnooze">Drzemka 5 min</button>
+    <button class="btn primary" id="alarmDismiss">Wyłącz</button>
+  </div>
 </div>
 
 <script>
@@ -431,17 +512,47 @@ navBtns.forEach(btn => btn.addEventListener('click', () => {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   btn.classList.add('active');
   document.getElementById(btn.dataset.view).classList.add('active');
-  faceGroup.style.display = btn.dataset.view === 'clock' ? 'flex' : 'none';
+  refreshLayout();
 }));
 
 /* --- tarcze zegara --- */
 const clockFaceEl = document.getElementById('clockFace');
-const faceBtns = document.querySelectorAll('.face-picker button');
+const wrapEl = document.querySelector('.wrap');
+const secondGroup = document.getElementById('secondGroup');
+const afHourEl = document.getElementById('afHour');
+const afMinuteEl = document.getElementById('afMinute');
+const afSecondEl = document.getElementById('afSecond');
+let smoothSecond = false, analogRAF = null;
+const faceBtns = document.querySelectorAll('#facePicker button');
 const validFaces = ['digital-minimal','analog-classic'];
+
+function analogVisible(){
+  return document.getElementById('clock').classList.contains('active') && clockFaceEl.dataset.face === 'analog-classic';
+}
+function analogFrame(){
+  updateAnalog(new Date());
+  analogRAF = requestAnimationFrame(analogFrame);
+}
+function syncAnalogLoop(){
+  cancelAnimationFrame(analogRAF); analogRAF = null;
+  if(smoothSecond && analogVisible() && document.visibilityState === 'visible') analogFrame();
+  else updateAnalog(new Date());
+}
+function refreshLayout(){
+  const clockActive = document.getElementById('clock').classList.contains('active');
+  const classic = clockFaceEl.dataset.face === 'analog-classic';
+  faceGroup.style.display = clockActive ? 'flex' : 'none';
+  secondGroup.style.display = (clockActive && classic) ? 'flex' : 'none';
+  wrapEl.classList.toggle('analog-full', clockActive && classic);
+  syncAnalogLoop();
+}
+document.addEventListener('visibilitychange', syncAnalogLoop);
+
 function setFace(face){
   clockFaceEl.dataset.face = face;
   faceBtns.forEach(b => b.classList.toggle('active', b.dataset.face === face));
   try{ localStorage.setItem('zegar-face', face); }catch(e){}
+  refreshLayout();
 }
 faceBtns.forEach(b => b.addEventListener('click', () => setFace(b.dataset.face)));
 let savedFace = null;
@@ -474,10 +585,26 @@ function buildAnalogFace(){
 buildAnalogFace();
 function updateAnalog(now){
   const h = now.getHours()%12, m = now.getMinutes(), s = now.getSeconds();
-  document.getElementById('afHour').setAttribute('transform', `rotate(${h*30+m*0.5} 100 100)`);
-  document.getElementById('afMinute').setAttribute('transform', `rotate(${m*6+s*0.1} 100 100)`);
-  document.getElementById('afSecond').setAttribute('transform', `rotate(${s*6} 100 100)`);
+  const sec = smoothSecond ? s + now.getMilliseconds()/1000 : s;
+  afHourEl.setAttribute('transform', `rotate(${h*30+m*0.5} 100 100)`);
+  afMinuteEl.setAttribute('transform', `rotate(${m*6+s*0.1} 100 100)`);
+  afSecondEl.setAttribute('transform', `rotate(${(sec*6).toFixed(2)} 100 100)`);
 }
+
+/* --- wskazówka sekund: skokowa / płynna --- */
+const secondBtns = document.querySelectorAll('#secondPicker button');
+function setSecondMode(mode){
+  if(reduceMotion && mode === 'smooth') mode = 'tick';
+  smoothSecond = mode === 'smooth';
+  secondBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  try{ localStorage.setItem('zegar-second', mode); }catch(e){}
+  syncAnalogLoop();
+}
+secondBtns.forEach(b => b.addEventListener('click', () => setSecondMode(b.dataset.mode)));
+if(reduceMotion) secondBtns.forEach(b => { if(b.dataset.mode === 'smooth') b.disabled = true; });
+let savedSecond = null;
+try{ savedSecond = localStorage.getItem('zegar-second'); }catch(e){}
+setSecondMode(savedSecond === 'smooth' ? 'smooth' : 'tick');
 
 /* --- zegar --- */
 function updateClock(){
@@ -485,14 +612,29 @@ function updateClock(){
   document.getElementById('clockTime').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
   document.getElementById('clockDate').textContent = capFirst(now.toLocaleDateString('pl-PL',{weekday:'long', day:'numeric', month:'long'}));
   updateAnalog(now);
+  secondHooks.forEach(f => f());
 }
-updateClock(); setInterval(updateClock, 1000);
+const secondHooks = [];
+function scheduleClock(){
+  updateClock();
+  setTimeout(scheduleClock, 1000 - (Date.now() % 1000) + 10);
+}
+scheduleClock();
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') updateClock(); });
 
 /* --- dźwięk --- */
-function beep(times=3){
+let audioCtx = null;
+function getAudio(){
   const Ctx = window.AudioContext || window.webkitAudioContext;
-  if(!Ctx) return;
-  const ctx = new Ctx();
+  if(!Ctx) return null;
+  if(!audioCtx) audioCtx = new Ctx();
+  if(audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+['click','touchend','keydown'].forEach(ev => document.addEventListener(ev, getAudio, {passive:true}));
+function beep(times=3){
+  const ctx = getAudio();
+  if(!ctx) return;
   for(let i=0;i<times;i++){
     setTimeout(() => {
       const o = ctx.createOscillator(), g = ctx.createGain();
@@ -507,65 +649,136 @@ function beep(times=3){
   if(navigator.vibrate) navigator.vibrate([200,100,200]);
 }
 
-/* --- minutnik --- */
-let timerTotal = 300, timerRemaining = 300, timerInterval = null, timerRunning = false;
-const timerDisplay = document.getElementById('timerDisplay');
-const timerStartBtn = document.getElementById('timerStart');
-const stepBtns = [document.getElementById('minMinus'),document.getElementById('minPlus'),document.getElementById('secMinus'),document.getElementById('secPlus')];
-function renderTimer(){
-  const m = Math.floor(timerRemaining/60), s = timerRemaining%60;
-  timerDisplay.textContent = `${pad(m)}:${pad(s)}`;
+/* --- minutniki (wiele naraz, z notatkami) --- */
+const MAX_TIMER = 99*60+59;
+const mmss = n => `${pad(Math.floor(n/60))}:${pad(n%60)}`;
+const timerList = document.getElementById('timerList');
+const timerBanner = document.getElementById('timerBanner');
+const timerBannerText = document.getElementById('timerBannerText');
+const cards = new Map();
+let timers = [], timerRingTimer = null, timerRingCount = 0;
+
+function newTimer(sec){
+  return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), label:'', total:sec, leftMs:sec*1000, end:0, running:false, done:false};
 }
-function adjustTimer(delta){
-  if(timerRunning) return;
-  timerTotal = Math.max(0, Math.min(99*60+59, timerTotal+delta));
-  timerRemaining = timerTotal;
-  renderTimer();
+function saveTimers(){
+  try{ localStorage.setItem('zegar-timers', JSON.stringify(timers.map(({id,label,total,leftMs,end,running}) => ({id,label,total,leftMs,end,running})))); }catch(e){}
 }
-document.getElementById('minMinus').addEventListener('click', () => adjustTimer(-60));
-document.getElementById('minPlus').addEventListener('click', () => adjustTimer(60));
-document.getElementById('secMinus').addEventListener('click', () => adjustTimer(-10));
-document.getElementById('secPlus').addEventListener('click', () => adjustTimer(10));
-function timerFinish(){
-  clearInterval(timerInterval); timerRunning = false;
-  timerStartBtn.textContent = 'Start';
-  stepBtns.forEach(b => b.disabled = false);
-  timerDisplay.classList.add('ringing');
-  beep(3);
-  setTimeout(() => {
-    timerDisplay.classList.remove('ringing');
-    timerRemaining = timerTotal;
-    renderTimer();
-  }, 3500);
+try{
+  const arr = JSON.parse(localStorage.getItem('zegar-timers'));
+  if(Array.isArray(arr)) timers = arr.filter(t => t && +t.total > 0).map(t => {
+    const total = Math.min(MAX_TIMER, Math.round(+t.total));
+    const running = !!t.running && +t.end > 0;
+    return {id:String(t.id), label:String(t.label || '').slice(0,60), total, end:+t.end || 0, running, done:false,
+      leftMs: running ? Math.max(0, +t.end - Date.now()) : (+t.leftMs > 0 ? +t.leftMs : total*1000)};
+  });
+}catch(e){}
+if(!timers.length){
+  let first = 300;
+  try{ const l = parseInt(localStorage.getItem('zegar-timer'),10); if(l > 0 && l <= MAX_TIMER) first = l; }catch(e){}
+  timers.push(newTimer(first));
 }
-function toggleTimer(){
-  if(timerRunning){
-    clearInterval(timerInterval); timerRunning = false;
-    timerStartBtn.textContent = 'Start';
-    stepBtns.forEach(b => b.disabled = false);
+
+function updateCard(t){
+  const el = cards.get(t.id);
+  if(!el) return;
+  const s = Math.max(0, Math.ceil(t.leftMs/1000));
+  el.time.textContent = mmss(s);
+  el.bar.style.transform = `scaleX(${Math.min(1, t.leftMs/(t.total*1000))})`;
+  el.root.classList.toggle('ringing', t.done);
+  el.start.textContent = t.done ? 'Stop' : (t.running ? 'Pauza' : 'Start');
+  el.adj.forEach(b => b.disabled = t.running || t.done);
+}
+function ringOnce(){ if(++timerRingCount <= 15) beep(3); }
+function syncRinging(fresh){
+  const ringing = timers.filter(t => t.done);
+  if(ringing.length){
+    timerBannerText.textContent = ringing.map(t => t.label.trim() || ('Minutnik ' + mmss(t.total))).join(', ') + ' — czas minął';
+    timerBanner.classList.add('show');
+    if(!timerRingTimer){ timerRingCount = 0; ringOnce(); timerRingTimer = setInterval(ringOnce, 4000); }
+    else if(fresh) beep(3);
   } else {
-    if(timerRemaining <= 0) timerRemaining = timerTotal;
-    if(timerRemaining <= 0) return;
-    timerRunning = true;
-    timerStartBtn.textContent = 'Pauza';
-    stepBtns.forEach(b => b.disabled = true);
-    timerInterval = setInterval(() => {
-      timerRemaining--;
-      renderTimer();
-      if(timerRemaining <= 0) timerFinish();
-    }, 1000);
+    timerBanner.classList.remove('show');
+    clearInterval(timerRingTimer); timerRingTimer = null;
   }
 }
-timerStartBtn.addEventListener('click', toggleTimer);
-document.getElementById('timerReset').addEventListener('click', () => {
-  clearInterval(timerInterval); timerRunning = false;
-  timerStartBtn.textContent = 'Start';
-  stepBtns.forEach(b => b.disabled = false);
-  timerDisplay.classList.remove('ringing');
-  timerRemaining = timerTotal;
-  renderTimer();
-});
-renderTimer();
+function toggleTimer(t){
+  if(t.running){
+    t.leftMs = Math.max(0, t.end - Date.now()); t.running = false;
+  } else {
+    if(t.leftMs <= 0) t.leftMs = t.total*1000;
+    t.end = Date.now() + t.leftMs; t.running = true;
+    getAudio();
+  }
+  saveTimers(); updateCard(t);
+}
+function resetTimer(t){
+  const wasDone = t.done;
+  t.running = false; t.done = false; t.leftMs = t.total*1000;
+  saveTimers(); updateCard(t);
+  if(wasDone) syncRinging();
+}
+function adjustTimer(t, d){
+  if(t.running || t.done) return;
+  t.total = Math.max(10, Math.min(MAX_TIMER, t.total + d));
+  t.leftMs = t.total*1000;
+  saveTimers(); updateCard(t);
+}
+function removeTimer(t){
+  const el = cards.get(t.id);
+  if(el) el.root.remove();
+  cards.delete(t.id);
+  timers = timers.filter(x => x !== t);
+  saveTimers(); syncRinging();
+}
+function makeCard(t){
+  const root = document.createElement('div');
+  root.className = 'tcard';
+  root.innerHTML = `
+    <div class="tcard-head">
+      <input class="tlabel" type="text" maxlength="60" placeholder="Notatka, np. makaron" aria-label="Notatka minutnika">
+      <button class="tdel" aria-label="Usuń minutnik">✕</button>
+    </div>
+    <div class="ttime">00:00</div>
+    <div class="progress" aria-hidden="true"><span></span></div>
+    <div class="presets tadjust">
+      <button data-d="-60">−1 min</button><button data-d="-10">−10 s</button><button data-d="10">+10 s</button><button data-d="60">+1 min</button>
+    </div>
+    <div class="controls"><button class="btn primary tstart">Start</button><button class="btn treset">Resetuj</button></div>`;
+  const el = {root, label:root.querySelector('.tlabel'), time:root.querySelector('.ttime'), bar:root.querySelector('.progress span'),
+    start:root.querySelector('.tstart'), adj:[...root.querySelectorAll('.tadjust button')]};
+  el.label.value = t.label;
+  el.label.addEventListener('input', () => { t.label = el.label.value; saveTimers(); if(t.done) syncRinging(); });
+  el.adj.forEach(b => b.addEventListener('click', () => adjustTimer(t, +b.dataset.d)));
+  el.start.addEventListener('click', () => t.done ? resetTimer(t) : toggleTimer(t));
+  root.querySelector('.treset').addEventListener('click', () => resetTimer(t));
+  root.querySelector('.tdel').addEventListener('click', () => removeTimer(t));
+  cards.set(t.id, el);
+  timerList.appendChild(root);
+  updateCard(t);
+}
+function addTimer(sec){
+  const t = newTimer(sec);
+  timers.push(t); makeCard(t); saveTimers(); getAudio();
+  cards.get(t.id).root.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function timersTick(){
+  const now = Date.now();
+  let finished = false;
+  for(const t of timers){
+    if(!t.running) continue;
+    t.leftMs = Math.max(0, t.end - now);
+    if(t.leftMs <= 0){ t.running = false; t.done = true; finished = true; }
+    updateCard(t);
+  }
+  if(finished){ saveTimers(); syncRinging(true); }
+}
+document.querySelectorAll('#timerAdd button').forEach(b => b.addEventListener('click', () => addTimer(parseInt(b.dataset.min,10)*60)));
+document.getElementById('timerBannerStop').addEventListener('click', () => timers.filter(t => t.done).forEach(resetTimer));
+timers.forEach(makeCard);
+timersTick();
+setInterval(timersTick, 200);
+document.addEventListener('visibilitychange', timersTick);
 
 /* --- stoper --- */
 let swElapsed = 0, swStartTime = null, swRunning = false, swRAF = null, swLaps = [];
@@ -610,6 +823,96 @@ document.getElementById('swReset').addEventListener('click', () => {
   swDisplay.textContent = '00:00.00';
   renderLaps();
 });
+
+/* --- budzik --- */
+const alarmTimeInput = document.getElementById('alarmTime');
+const alarmOnInput = document.getElementById('alarmOn');
+const alarmDailyInput = document.getElementById('alarmDaily');
+const alarmStatus = document.getElementById('alarmStatus');
+const alarmOverlay = document.getElementById('alarmOverlay');
+const alarmOverlayTime = document.getElementById('alarmOverlayTime');
+let alarm = {time:'07:00', on:false, daily:false};
+try{
+  const a = JSON.parse(localStorage.getItem('zegar-alarm'));
+  if(a && /^\d\d:\d\d$/.test(a.time)) alarm = {time:a.time, on:!!a.on, daily:!!a.daily};
+}catch(e){}
+let alarmTarget = null, alarmSnoozed = false, alarmRinging = false, alarmRingTimer = null, alarmAutoStop = null;
+function saveAlarm(){ try{ localStorage.setItem('zegar-alarm', JSON.stringify(alarm)); }catch(e){} }
+function nextOccurrence(){
+  const [h,m] = alarm.time.split(':').map(Number);
+  const d = new Date(); d.setHours(h, m, 0, 0);
+  if(d.getTime() <= Date.now()) d.setDate(d.getDate()+1);
+  return d.getTime();
+}
+function fmtRemaining(ms){
+  const m = Math.max(1, Math.ceil(ms/60000)), h = Math.floor(m/60);
+  return h ? `${h} h ${m%60} min` : `${m} min`;
+}
+function renderAlarmStatus(){
+  let txt = 'Budzik wyłączony';
+  if(alarm.on && alarmTarget !== null){
+    txt = (alarmSnoozed ? 'Drzemka — dzwoni za ' : 'Zadzwoni za ') + fmtRemaining(alarmTarget - Date.now());
+    if(!(audioCtx && audioCtx.state === 'running')) txt += '. Dotknij ekranu, aby odblokować dźwięk.';
+  }
+  if(alarmStatus.textContent !== txt) alarmStatus.textContent = txt;
+}
+function renderAlarm(){
+  alarmTimeInput.value = alarm.time;
+  alarmOnInput.checked = alarm.on;
+  alarmDailyInput.checked = alarm.daily;
+  renderAlarmStatus();
+}
+function startRinging(){
+  if(alarmRinging) return;
+  alarmRinging = true; alarmSnoozed = false;
+  alarmOverlayTime.textContent = alarm.time;
+  alarmOverlay.classList.add('show');
+  beep(4);
+  alarmRingTimer = setInterval(() => beep(4), 4000);
+  alarmAutoStop = setTimeout(dismissAlarm, 300000);
+}
+function stopRinging(){
+  alarmRinging = false;
+  clearInterval(alarmRingTimer); clearTimeout(alarmAutoStop);
+  alarmOverlay.classList.remove('show');
+}
+function finishAlarm(){
+  alarmSnoozed = false;
+  if(alarm.on && alarm.daily) alarmTarget = nextOccurrence();
+  else { alarm.on = false; alarmTarget = null; }
+  saveAlarm(); renderAlarm();
+}
+function dismissAlarm(){ stopRinging(); finishAlarm(); }
+function snoozeAlarm(){
+  stopRinging();
+  alarmSnoozed = true;
+  alarmTarget = Date.now() + 5*60000;
+  renderAlarm();
+}
+function alarmCheck(){
+  if(!alarm.on || alarmTarget === null || alarmRinging) return;
+  const late = Date.now() - alarmTarget;
+  if(late < 0) return;
+  if(late <= 300000) startRinging(); else finishAlarm();
+}
+alarmTimeInput.addEventListener('change', () => {
+  if(alarmTimeInput.value) alarm.time = alarmTimeInput.value;
+  alarmSnoozed = false;
+  if(alarm.on) alarmTarget = nextOccurrence();
+  saveAlarm(); renderAlarm();
+});
+alarmOnInput.addEventListener('change', () => {
+  alarm.on = alarmOnInput.checked;
+  alarmSnoozed = false;
+  alarmTarget = alarm.on ? nextOccurrence() : null;
+  getAudio(); saveAlarm(); renderAlarm();
+});
+alarmDailyInput.addEventListener('change', () => { alarm.daily = alarmDailyInput.checked; saveAlarm(); });
+document.getElementById('alarmSnooze').addEventListener('click', snoozeAlarm);
+document.getElementById('alarmDismiss').addEventListener('click', dismissAlarm);
+alarmTarget = alarm.on ? nextOccurrence() : null;
+renderAlarm();
+secondHooks.push(alarmCheck, renderAlarmStatus);
 
 /* --- blokada wygaszania ekranu --- */
 let wakeLock = null;
